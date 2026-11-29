@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe/server";
 import { trackServerEvent } from "@/lib/analytics/server";
 import type { AnalyticsLocale, AnalyticsProps } from "@/lib/analytics/events";
+import { tierFromSubscriptionStatus, type ProfileTier } from "@/lib/stripe/tier";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,6 @@ function getAdminClient() {
   });
 }
 
-type ProfileTier = "free" | "pro" | "trialing" | "past_due_grace";
 
 type ProfileUpdate = {
   stripe_price_id?: string | null;
@@ -35,32 +35,6 @@ type ProfileUpdate = {
   subscription_expires_at?: string | null;
 };
 
-/**
- * Map a Stripe subscription status to the corresponding DB tier.
- *
- *   trialing                                    → 'trialing'
- *   active                                      → 'pro'
- *   past_due                                    → 'past_due_grace'
- *   unpaid | canceled | incomplete |
- *   incomplete_expired | paused                 → 'free'
- *
- * The DB CHECK constraint added in 0004_subscription_tier_extended.sql
- * enforces this set at write time.
- */
-function tierFromSubscriptionStatus(
-  status: Stripe.Subscription.Status,
-): ProfileTier {
-  switch (status) {
-    case "trialing":
-      return "trialing";
-    case "active":
-      return "pro";
-    case "past_due":
-      return "past_due_grace";
-    default:
-      return "free";
-  }
-}
 
 async function applyToProfile(
   customerId: string,
