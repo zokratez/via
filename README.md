@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Via
 
-## Getting Started
+Spanish-first companion app for people using GLP-1 medications. It is a bilingual (Spanish and English) web app for logging doses, weight, sleep, water, and symptoms, plus a coach chat, a food scanner, a peptide calculator, and a short research journal.
 
-First, run the development server:
+Via does not replace a doctor. It is not a medical device and does not give medical advice.
+
+## Stack
+
+- Next.js (App Router) and TypeScript
+- next-intl for `/es` and `/en` routes
+- Supabase for auth and data
+- Anthropic for the coach and article drafts
+- Stripe for Via Pro subscriptions
+- Resend for reminder email
+- Sentry (optional) and Upstash Redis for rate limits
+- PWA assets and a service worker
+
+A preview is at [via-mauve.vercel.app](https://via-mauve.vercel.app).
+
+## Status
+
+Active development. Core logging, onboarding, coach, food scan, and billing routes are in the repo. Treat the Vercel preview as a work-in-progress, not a finished product.
+
+## How to run
 
 ```bash
+npm install
+cp .env.example .env.local
+# fill in the variable names listed below; do not commit values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Routes are locale-prefixed (`/es`, `/en`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Apply the SQL migrations in `supabase/migrations/` to your Supabase project before signing in.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Environment variables
 
-## Learn More
+Copy `.env.example`. Names only; never commit values.
 
-To learn more about Next.js, take a look at the following resources:
+- `ANTHROPIC_API_KEY`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_PRICE_ID_VIA_PRO`
+- `STRIPE_PRICE_ID_VIA_PRO_ANNUAL`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `CRON_SECRET`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `SENTRY_DSN`
+- `ADMIN_FALLBACK_EMAILS`
+- `GITHUB_PAT` — used by the publish-drafts cron to write approved articles back to this repo
